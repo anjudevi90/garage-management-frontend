@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Table, Button, Modal, Form, Badge } from 'react-bootstrap';
-import axios from 'axios';
+import apiClient from '../api/axios';
 import { toast } from 'react-toastify';
 
 const Vehicles = () => {
@@ -31,7 +31,7 @@ const Vehicles = () => {
 
   const fetchVehicles = async () => {
     try {
-      const response = await axios.get('/api/vehicles');
+      const response = await apiClient.get('/api/vehicles');
       setVehicles(response.data);
     } catch (error) {
       toast.error('Failed to fetch vehicles');
@@ -42,7 +42,7 @@ const Vehicles = () => {
 
   const fetchCustomers = async () => {
     try {
-      const response = await axios.get('/api/customers');
+      const response = await apiClient.get('/api/customers');
       setCustomers(response.data);
     } catch (error) {
       toast.error('Failed to fetch customers');
@@ -61,10 +61,10 @@ const Vehicles = () => {
     e.preventDefault();
     try {
       if (editingVehicle) {
-        await axios.put(`/api/vehicles/${editingVehicle._id}`, formData);
+        await apiClient.put(`/api/vehicles/${editingVehicle._id}`, formData);
         toast.success('Vehicle updated successfully');
       } else {
-        await axios.post('/api/vehicles', formData);
+        await apiClient.post('/api/vehicles', formData);
         toast.success('Vehicle added successfully');
       }
       setShowModal(false);
@@ -98,7 +98,7 @@ const Vehicles = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this vehicle?')) {
       try {
-        await axios.delete(`/api/vehicles/${id}`);
+        await apiClient.delete(`/api/vehicles/${id}`);
         toast.success('Vehicle deleted successfully');
         fetchVehicles();
       } catch (error) {

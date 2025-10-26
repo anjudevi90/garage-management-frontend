@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Button, Table, Badge, Modal, Form, Alert } from 'react-bootstrap';
-import axios from 'axios';
+import apiClient from '../api/axios';
 import { toast } from 'react-toastify';
 
 const Mechanics = () => {
@@ -31,7 +31,7 @@ const Mechanics = () => {
   const fetchMechanics = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await axios.get('/api/mechanics', {
+      const response = await apiClient.get('/api/mechanics', {
         headers: { Authorization: `Bearer ${token}` }
       });
       setMechanics(response.data);
@@ -45,7 +45,7 @@ const Mechanics = () => {
   const handleCreateMechanic = async (formData) => {
     try {
       const token = localStorage.getItem('token');
-      await axios.post('/api/mechanics', formData, {
+      await apiClient.post('/api/mechanics', formData, {
         headers: { Authorization: `Bearer ${token}` }
       });
       toast.success('Mechanic created successfully');
@@ -59,7 +59,7 @@ const Mechanics = () => {
   const handleUpdateSalary = async (mechanicId, newSalary) => {
     try {
       const token = localStorage.getItem('token');
-      await axios.patch(`/api/mechanics/${mechanicId}/salary`, 
+      await apiClient.patch(`/api/mechanics/${mechanicId}/salary`, 
         { salary: newSalary },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -87,7 +87,7 @@ const Mechanics = () => {
   const handleUpdatePassword = async (mechanicId, newPassword) => {
     try {
       const token = localStorage.getItem('token');
-      await axios.patch(`/api/mechanics/${mechanicId}/password`, 
+      await apiClient.patch(`/api/mechanics/${mechanicId}/password`, 
         { password: newPassword },
         { headers: { Authorization: `Bearer ${token}` } }
       );

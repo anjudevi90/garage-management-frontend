@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Table, Button, Modal, Form, Badge } from 'react-bootstrap';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import axios from 'axios';
+import apiClient from '../api/axios';
 import { toast } from 'react-toastify';
 
 const Appointments = () => {
@@ -36,11 +36,11 @@ const Appointments = () => {
       const headers = { Authorization: `Bearer ${token}` };
       
       const [appointmentsRes, customersRes, vehiclesRes, servicesRes, mechanicsRes] = await Promise.all([
-        axios.get('/api/appointments', { headers }),
-        axios.get('/api/customers', { headers }),
-        axios.get('/api/vehicles', { headers }),
-        axios.get('/api/services', { headers }),
-        axios.get('/api/mechanics', { headers })
+        apiClient.get('/api/appointments', { headers }),
+        apiClient.get('/api/customers', { headers }),
+        apiClient.get('/api/vehicles', { headers }),
+        apiClient.get('/api/services', { headers }),
+        apiClient.get('/api/mechanics', { headers })
       ]);
 
       setAppointments(appointmentsRes.data);
@@ -118,10 +118,10 @@ const Appointments = () => {
       const headers = { Authorization: `Bearer ${token}` };
 
       if (editingAppointment) {
-        await axios.put(`/api/appointments/${editingAppointment._id}`, appointmentData, { headers });
+        await apiClient.put(`/api/appointments/${editingAppointment._id}`, appointmentData, { headers });
         toast.success('Appointment updated successfully');
       } else {
-        await axios.post('/api/appointments', appointmentData, { headers });
+        await apiClient.post('/api/appointments', appointmentData, { headers });
         toast.success('Appointment created successfully');
       }
       setShowModal(false);
@@ -163,7 +163,7 @@ const Appointments = () => {
   const handleStatusChange = async (id, status) => {
     try {
       const token = localStorage.getItem('token');
-      await axios.patch(`/api/appointments/${id}/status`, { status }, {
+      await apiClient.patch(`/api/appointments/${id}/status`, { status }, {
         headers: { Authorization: `Bearer ${token}` }
       });
       toast.success('Appointment status updated');
@@ -177,7 +177,7 @@ const Appointments = () => {
     if (window.confirm('Are you sure you want to delete this appointment?')) {
       try {
         const token = localStorage.getItem('token');
-        await axios.delete(`/api/appointments/${id}`, {
+        await apiClient.delete(`/api/appointments/${id}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         toast.success('Appointment deleted successfully');

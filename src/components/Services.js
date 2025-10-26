@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Table, Button, Modal, Form, Badge } from 'react-bootstrap';
-import axios from 'axios';
+import apiClient from '../api/axios';
 import { toast } from 'react-toastify';
 
 const Services = () => {
@@ -24,7 +24,7 @@ const Services = () => {
 
   const fetchServices = async () => {
     try {
-      const response = await axios.get('/api/services');
+      const response = await apiClient.get('/api/services');
       setServices(response.data);
     } catch (error) {
       toast.error('Failed to fetch services');
@@ -52,10 +52,10 @@ const Services = () => {
       };
 
       if (editingService) {
-        await axios.put(`/api/services/${editingService._id}`, serviceData);
+        await apiClient.put(`/api/services/${editingService._id}`, serviceData);
         toast.success('Service updated successfully');
       } else {
-        await axios.post('/api/services', serviceData);
+        await apiClient.post('/api/services', serviceData);
         toast.success('Service added successfully');
       }
       setShowModal(false);
@@ -84,7 +84,7 @@ const Services = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this service?')) {
       try {
-        await axios.delete(`/api/services/${id}`);
+        await apiClient.delete(`/api/services/${id}`);
         toast.success('Service deleted successfully');
         fetchServices();
       } catch (error) {
@@ -95,7 +95,7 @@ const Services = () => {
 
   const handleToggleStatus = async (id) => {
     try {
-      await axios.patch(`/api/services/${id}/toggle`);
+      await apiClient.patch(`/api/services/${id}/toggle`);
       toast.success('Service status updated');
       fetchServices();
     } catch (error) {

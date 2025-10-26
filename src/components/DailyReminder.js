@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Alert, Button, Modal } from 'react-bootstrap';
-import axios from 'axios';
+import apiClient from '../api/axios';
 import { toast } from 'react-toastify';
 
 const DailyReminder = ({ userRole }) => {
@@ -15,7 +15,7 @@ const DailyReminder = ({ userRole }) => {
       const token = localStorage.getItem('token');
       const today = new Date().toISOString().split('T')[0];
       
-      const response = await axios.get(`/api/jobs/export/check/${today}`, {
+      const response = await apiClient.get(`/api/jobs/export/check/${today}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       
@@ -42,7 +42,7 @@ const DailyReminder = ({ userRole }) => {
       const token = localStorage.getItem('token');
       const exportDate = date || new Date().toISOString().split('T')[0];
       
-      const response = await axios.get(`/api/jobs/export/daily?date=${exportDate}`, {
+      const response = await apiClient.get(`/api/jobs/export/daily?date=${exportDate}`, {
         headers: { Authorization: `Bearer ${token}` },
         responseType: 'blob'
       });

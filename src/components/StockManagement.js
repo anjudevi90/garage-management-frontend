@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Container, Row, Col, Card, Button, Table, Badge, Modal, Form, Alert, Spinner, Dropdown, DropdownButton } from 'react-bootstrap';
 import { toast } from 'react-toastify';
-import axios from 'axios';
+import apiClient from '../api/axios';
 
 const StockManagement = () => {
   // State Management
@@ -95,7 +95,7 @@ const StockManagement = () => {
       if (filters.outOfStock) params.append('outOfStock', 'true');
       if (filters.search) params.append('search', filters.search);
 
-      const response = await axios.get(`/api/stock?${params}`, { headers });
+      const response = await apiClient.get(`/api/stock?${params}`, { headers });
       
       setStocks(response.data.data);
       setPagination(response.data.pagination);
@@ -114,7 +114,7 @@ const StockManagement = () => {
       const headers = { Authorization: `Bearer ${token}` };
       
       console.log('Fetching stock stats...');
-      const response = await axios.get('/api/stock/stats/overview', { headers });
+      const response = await apiClient.get('/api/stock/stats/overview', { headers });
       console.log('Stats response:', response.data);
       setStats(response.data.data);
     } catch (error) {
@@ -177,11 +177,11 @@ const StockManagement = () => {
 
       if (editingStock) {
         // Update existing stock
-        await axios.put(`/api/stock/${editingStock._id}`, formData, { headers });
+        await apiClient.put(`/api/stock/${editingStock._id}`, formData, { headers });
         toast.success('Stock item updated successfully');
       } else {
         // Create new stock
-        await axios.post('/api/stock', formData, { headers });
+        await apiClient.post('/api/stock', formData, { headers });
         toast.success('Stock item created successfully');
       }
 
@@ -203,7 +203,7 @@ const StockManagement = () => {
       const token = localStorage.getItem('token');
       const headers = { Authorization: `Bearer ${token}` };
 
-      await axios.post(`/api/stock/${selectedStock._id}/restock`, restockData, { headers });
+      await apiClient.post(`/api/stock/${selectedStock._id}/restock`, restockData, { headers });
       toast.success('Stock restocked successfully');
       
       setShowRestockModal(false);
@@ -224,7 +224,7 @@ const StockManagement = () => {
       const token = localStorage.getItem('token');
       const headers = { Authorization: `Bearer ${token}` };
 
-      await axios.post(`/api/stock/${selectedStock._id}/use`, useData, { headers });
+      await apiClient.post(`/api/stock/${selectedStock._id}/use`, useData, { headers });
       toast.success('Stock used successfully');
       
       setShowUseModal(false);

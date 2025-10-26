@@ -6,7 +6,7 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import '@fullcalendar/common/main.css';
 import '@fullcalendar/daygrid/main.css';
-import axios from 'axios';
+import apiClient from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 
 const Attendance = () => {
@@ -31,7 +31,7 @@ const Attendance = () => {
       const token = localStorage.getItem('token');
       const headers = { Authorization: `Bearer ${token}` };
       
-      const response = await axios.get(`/api/attendance/my-attendance?month=${currentMonth}&year=${currentYear}`, { headers });
+      const response = await apiClient.get(`/api/attendance/my-attendance?month=${currentMonth}&year=${currentYear}`, { headers });
       setAttendance(response.data);
       
       // Calculate stats
@@ -54,7 +54,7 @@ const Attendance = () => {
       const headers = { Authorization: `Bearer ${token}` };
       
       const today = new Date();
-      const response = await axios.get(`/api/attendance/my-attendance?month=${today.getMonth()}&year=${today.getFullYear()}`, { headers });
+      const response = await apiClient.get(`/api/attendance/my-attendance?month=${today.getMonth()}&year=${today.getFullYear()}`, { headers });
       
       const todayRecord = response.data.find(record => {
         const recordDate = new Date(record.date);

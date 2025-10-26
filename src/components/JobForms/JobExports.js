@@ -1,10 +1,10 @@
-import axios from 'axios';
+import apiClient from '../../api/axios';
 import { toast } from 'react-toastify';
 
 export const checkJobsForDate = async (date) => {
   try {
     const token = localStorage.getItem('token');
-    const response = await axios.get(`/api/jobs/export/check/${date}?_t=${Date.now()}`, {
+    const response = await apiClient.get(`/api/jobs/export/check/${date}?_t=${Date.now()}`, {
       headers: { Authorization: `Bearer ${token}` }
     });
     return response.data;
@@ -31,7 +31,7 @@ export const handleExcelExport = async (date = null, setExportLoading) => {
     
     toast.info(`Found ${checkResult.jobCount} jobs. Preparing export...`);
     
-    const response = await axios.get(`/api/jobs/export/daily?date=${exportDate}&_t=${Date.now()}`, {
+    const response = await apiClient.get(`/api/jobs/export/daily?date=${exportDate}&_t=${Date.now()}`, {
       headers: { Authorization: `Bearer ${token}` },
       responseType: 'blob'
     });
@@ -76,7 +76,7 @@ export const handleEmailExport = async (date = null, setExportLoading) => {
     
     toast.info(`Sending email report for ${checkResult.jobCount} jobs...`);
     
-    const response = await axios.post('/api/jobs/export/email', 
+    const response = await apiClient.post('/api/jobs/export/email', 
       { date: exportDate },
       { headers: { Authorization: `Bearer ${token}` } }
     );

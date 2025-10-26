@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Container, Row, Col, Card, Button, Badge } from 'react-bootstrap';
-import axios from 'axios';
+import apiClient from '../api/axios';
 import { toast } from 'react-toastify';
 import AddJobModal from './JobForms/AddJobModal';
 import EditJobModal from './JobForms/EditJobModal';
@@ -64,12 +64,11 @@ const JobForms = () => {
       params.append('limit', pagination.limit.toString());
       
       const queryString = params.toString();
-      const jobsUrl = `${process.env.REACT_APP_API_BASE_URL || '/api'}/jobs?${queryString}`;
       
       // Fetch jobs and mechanics only
       const [jobsRes, mechanicsRes] = await Promise.all([
-        axios.get(jobsUrl, { headers }),
-        axios.get(`${process.env.REACT_APP_API_BASE_URL || '/api'}/mechanics`, { headers })
+        apiClient.get(`/api/jobs?${queryString}`, { headers }),
+        apiClient.get(`/api/mechanics`, { headers })
       ]);
       
       setJobs(jobsRes.data.data);
@@ -170,7 +169,7 @@ const JobForms = () => {
       delete payload.vehicleMakeOther;
       delete payload.vehicleModelOther;
 
-      await axios.post('/api/jobs', payload, {
+      await apiClient.post('/api/jobs', payload, {
         headers: { Authorization: `Bearer ${token}` }
       });
       
@@ -186,7 +185,7 @@ const JobForms = () => {
   const handleAssignJob = useCallback(async (jobId, mechanicId) => {
     try {
       const token = localStorage.getItem('token');
-      await axios.patch(`/api/jobs/${jobId}/assign`, 
+      await apiClient.patch(`/api/jobs/${jobId}/assign`, 
         { assignedMechanic: mechanicId },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -203,7 +202,7 @@ const JobForms = () => {
   const handleStatusChange = useCallback(async (jobId, newStatus) => {
     try {
       const token = localStorage.getItem('token');
-      await axios.patch(`/api/jobs/${jobId}/status`, 
+      await apiClient.patch(`/api/jobs/${jobId}/status`, 
         { status: newStatus },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -219,7 +218,7 @@ const JobForms = () => {
     if (!jobToDelete) return;
     try {
       const token = localStorage.getItem('token');
-      await axios.delete(`/api/jobs/${jobToDelete}`, {
+      await apiClient.delete(`/api/jobs/${jobToDelete}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       toast.success('Job deleted successfully');
@@ -306,7 +305,7 @@ const JobForms = () => {
       delete payload.vehicleMakeOther;
       delete payload.vehicleModelOther;
 
-      await axios.put(`/api/jobs/${jobToEdit._id}`, payload, {
+      await apiClient.put(`/api/jobs/${jobToEdit._id}`, payload, {
         headers: { Authorization: `Bearer ${token}` }
       });
       

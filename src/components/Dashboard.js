@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Table, Badge, Alert } from 'react-bootstrap';
-import axios from 'axios';
+import apiClient from '../api/axios';
 
 const Dashboard = () => {
   const [stats, setStats] = useState({
@@ -74,7 +74,7 @@ const Dashboard = () => {
       const token = localStorage.getItem('token');
       const headers = { Authorization: `Bearer ${token}` };
       
-      const response = await axios.get('/api/auth/me', { headers });
+      const response = await apiClient.get('/api/auth/me', { headers });
       setMechanicProfile(response.data);
     } catch (error) {
       console.error('Failed to fetch mechanic profile:', error);
@@ -92,7 +92,7 @@ const Dashboard = () => {
       console.log('Fetching attendance for date:', todayStr);
       
       // Fetch today's attendance records - use the correct endpoint
-      const response = await axios.get(`/api/attendance?startDate=${todayStr}&endDate=${todayStr}`, { headers });
+      const response = await apiClient.get(`/api/attendance?startDate=${todayStr}&endDate=${todayStr}`, { headers });
       const todayAttendance = response.data.data || response.data || [];
       
       console.log('Today attendance records:', todayAttendance);
@@ -118,7 +118,7 @@ const Dashboard = () => {
       
       if (role === 'mechanic') {
         // For mechanics, fetch only their assigned jobs
-        const jobsRes = await axios.get('/api/jobs', { headers });
+        const jobsRes = await apiClient.get('/api/jobs', { headers });
         const allJobs = jobsRes.data;
         
         // Get user ID from token payload
@@ -147,8 +147,8 @@ const Dashboard = () => {
       } else {
         // For admin/superadmin, fetch all data
         const [jobsRes, mechanicsRes] = await Promise.all([
-          axios.get('/api/jobs', { headers }),
-          axios.get('/api/mechanics', { headers })
+          apiClient.get('/api/jobs', { headers }),
+          apiClient.get('/api/mechanics', { headers })
         ]);
 
         const jobs = jobsRes.data.data || jobsRes.data || [];
@@ -191,7 +191,7 @@ const Dashboard = () => {
       const headers = { Authorization: `Bearer ${token}` };
       
       // Fetch all jobs for analytics
-      const jobsResponse = await axios.get('/api/jobs?limit=1000', { headers });
+      const jobsResponse = await apiClient.get('/api/jobs?limit=1000', { headers });
       const jobs = jobsResponse.data.data || [];
       
       // Calculate status distribution

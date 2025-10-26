@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Button, Table, Alert, Badge, Form } from 'react-bootstrap';
 import { toast } from 'react-toastify';
-import axios from 'axios';
+import apiClient from '../api/axios';
 import CustomDropdown from './CustomDropdown';
 
 const AdminAttendance = () => {
@@ -65,7 +65,7 @@ const AdminAttendance = () => {
       // Add pagination parameters
       url += `&page=${pagination.currentPage}&limit=${pagination.limit}`;
       
-      const response = await axios.get(url, { headers });
+      const response = await apiClient.get(url, { headers });
       
       if (response.data.success) {
         setAttendance(response.data.data);
@@ -85,7 +85,7 @@ const AdminAttendance = () => {
       const token = localStorage.getItem('token');
       const headers = { Authorization: `Bearer ${token}` };
       
-      const response = await axios.get('/api/mechanics', { headers });
+      const response = await apiClient.get('/api/mechanics', { headers });
       setMechanics(response.data);
     } catch (error) {
       console.error('Failed to fetch mechanics:', error);
@@ -97,7 +97,7 @@ const AdminAttendance = () => {
       const token = localStorage.getItem('token');
       const headers = { Authorization: `Bearer ${token}` };
       
-      const response = await axios.get(`/api/attendance/stats?month=${currentMonth}&year=${currentYear}`, { headers });
+      const response = await apiClient.get(`/api/attendance/stats?month=${currentMonth}&year=${currentYear}`, { headers });
       setStats(response.data);
     } catch (error) {
       console.error('Failed to fetch stats:', error);
@@ -113,7 +113,7 @@ const AdminAttendance = () => {
       const todayStr = today.toISOString().split('T')[0];
       
       // Fetch today's attendance records
-      const response = await axios.get(`/api/attendance?date=${todayStr}`, { headers });
+      const response = await apiClient.get(`/api/attendance?date=${todayStr}`, { headers });
       const todayAttendance = response.data;
       
       // Count mechanics who are present today
@@ -159,7 +159,7 @@ const AdminAttendance = () => {
         checkOut: checkOutDateTime,
         notes: newRecord.notes
       };
-      await axios.post('/api/attendance', payload, { headers });
+      await apiClient.post('/api/attendance', payload, { headers });
       setNewRecord({ 
         mechanicId: '', 
         date: '', 
